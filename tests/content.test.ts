@@ -31,7 +31,11 @@ describe("cours", () => {
         for (const q of l.quiz) expect(q.answer).toBeLessThan(q.options.length)
       }
       for (const q of c.examBank) expect(q.answer).toBeLessThan(q.options.length)
-      if (c.modules.length) expect(c.examBank.length).toBeGreaterThanOrEqual(c.examSize)
+      expect(c.modules.length).toBeGreaterThanOrEqual(4)
+      expect(c.examBank.length).toBeGreaterThanOrEqual(c.examSize)
+      expect(new Set(c.examBank.map((q) => q.id)).size).toBe(c.examBank.length)
+      const all = JSON.stringify(c).toLowerCase()
+      for (const banned of ["gagne de l'argent", "gagner de l'argent", "devenir riche", "revenus passifs"]) expect(all).not.toContain(banned)
     })
   }
   it("le module anti-arnaques existe au niveau Débutant", () => {
