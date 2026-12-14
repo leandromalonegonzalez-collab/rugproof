@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const fmtUsd = (n: number, digits = 2) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD", maximumFractionDigits: digits, minimumFractionDigits: Math.min(digits, 2) }).format(n)
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", maximumFractionDigits: digits, minimumFractionDigits: Math.min(digits, 2) }).format(n)
 
 export function fmtPrice(n: number) {
   if (!isFinite(n)) return "—"

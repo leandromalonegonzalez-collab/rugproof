@@ -17,6 +17,8 @@ export interface PortfolioState {
   history: Fill[]
   equityCurve: { t: number; v: number }[]
   resets: number
+  /** Post-trade lessons written by the user, keyed by sell fill id. */
+  lessons: Record<string, string>
   updatedAt: number
 }
 
@@ -30,13 +32,14 @@ interface Actions {
   updateExits: (positionId: string, stopLoss: number | null, takeProfit: number | null) => void
   /** Apply live prices: run stop-loss / take-profit / limit orders, record equity. Returns fills that happened. */
   tick: (quotes: Record<string, Quote>) => Fill[]
+  setLesson: (fillId: string, text: string) => void
   reset: () => void
   hydrateFromRemote: (s: Partial<PortfolioState>) => void
 }
 
 const initial = (): PortfolioState => ({
   startBalance: START_BALANCE, cash: START_BALANCE, positions: [], orders: [], history: [],
-  equityCurve: [{ t: Date.now(), v: START_BALANCE }], resets: 0, updatedAt: 0,
+  equityCurve: [{ t: Date.now(), v: START_BALANCE }], resets: 0, lessons: {}, updatedAt: 0,
 })
 
 export const quoteKey = (chainId: string, pairAddress: string) => `${chainId}:${pairAddress}`
@@ -123,9 +126,14 @@ export const usePortfolio = create<PortfolioState & Actions>()(
           set({ cash, positions, orders: remaining, history: [...fills.reverse(), ...s.history].slice(0, 500), equityCurve: curve, updatedAt: Date.now() })
         return fills
       },
+      setLesson: (fillId, text) => set({ lessons: { ...get().lessons, [fillId]: text.slice(0, 500) }, updatedAt: Date.now() }),
       reset: () => set({ ...initial(), resets: get().resets + 1, updatedAt: Date.now() }),
       hydrateFromRemote: (s) => set({ ...s }),
     }),
-    { name: "rugproof-portfolio", version: 1 }
+    {
+      name: "rugproof-portfolio",
+      version: 2,
+      migrate: (state) => ({ lessons: {}, ...(state as object) }) as PortfolioState & Actions,
+    }
   )
 )

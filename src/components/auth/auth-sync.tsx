@@ -18,8 +18,8 @@ function pickProgress(s: ProgressState): ProgressState {
   return { displayName, onboarding, xp, completedLessons, quizScores, exams, streak, badges, games, checklistRuns, updatedAt }
 }
 function pickPortfolio(s: PortfolioState): PortfolioState {
-  const { startBalance, cash, positions, orders, history, equityCurve, resets, updatedAt } = s
-  return { startBalance, cash, positions, orders, history, equityCurve, resets, updatedAt }
+  const { startBalance, cash, positions, orders, history, equityCurve, resets, lessons, updatedAt } = s
+  return { startBalance, cash, positions, orders, history, equityCurve, resets, lessons, updatedAt }
 }
 
 /** Keeps local state (source of truth, works offline / as guest) in sync with Supabase when signed in. */

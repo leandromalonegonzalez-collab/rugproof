@@ -22,11 +22,12 @@ export function RiskBanner({ className, compact = false }: { className?: string;
   )
 }
 
-export function FictiveMoneyBanner() {
+export function FictiveMoneyBanner({ className }: { className?: string }) {
   return (
     <div
+      role="note"
       data-testid="fictive-banner"
-      className="sticky top-0 z-40 w-full bg-violet py-1 text-center text-xs font-bold tracking-[0.2em] text-white uppercase"
+      className={cn("sticky top-0 z-40 w-full bg-violet py-1 text-center text-xs font-bold tracking-[0.2em] text-white uppercase", className)}
     >
       Argent fictif · Compte démo · Aucune transaction réelle
     </div>
