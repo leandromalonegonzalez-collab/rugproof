@@ -53,7 +53,7 @@ export function OnboardingFlow() {
         </div>
         {result.messages.map((m, i) => (
           <div key={i} role={rich && i === 0 ? "alert" : undefined} className={cn("flex gap-3 rounded-xl border p-4 text-sm", rich && i === 0 ? "border-loss/50 bg-loss/10" : "border-violet/40 bg-violet/10")}>
-            <ShieldAlert className={cn("mt-0.5 size-5 shrink-0", rich && i === 0 ? "text-loss" : "text-violet")} aria-hidden />
+            <ShieldAlert className={cn("mt-0.5 size-5 shrink-0", rich && i === 0 ? "text-loss" : "text-violet-soft")} aria-hidden />
             <p>{m}</p>
           </div>
         ))}
@@ -100,7 +100,7 @@ export function OnboardingFlow() {
       <AnimatePresence mode="wait">
         <motion.fieldset key={q.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }} className="space-y-4">
           <legend className="font-display text-2xl font-bold">{q.title}</legend>
-          {q.kind === "quiz" && <p className="text-xs font-semibold tracking-wider text-violet uppercase">Question de connaissance</p>}
+          {q.kind === "quiz" && <p className="text-xs font-semibold tracking-wider text-violet-soft uppercase">Question de connaissance</p>}
           <div className="grid gap-3">
             {q.options.map((o) => {
               const selected = answers[q.id] === o.id

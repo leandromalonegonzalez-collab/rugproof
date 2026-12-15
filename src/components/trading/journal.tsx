@@ -15,7 +15,7 @@ function Lesson({ fill }: { fill: Fill }) {
   const [text, setText] = useState(saved)
   const [open, setOpen] = useState(false)
   if (!open) return (
-    <button onClick={() => setOpen(true)} className="text-xs text-violet hover:underline">
+    <button onClick={() => setOpen(true)} className="text-xs text-violet-soft hover:underline">
       {saved ? `Leçon : « ${saved} »` : "Ajouter ce que tu retiens de ce trade"}
     </button>
   )

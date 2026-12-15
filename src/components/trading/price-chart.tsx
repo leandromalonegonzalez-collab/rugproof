@@ -103,7 +103,7 @@ export function PriceChart({ chainId, pairAddress, livePrice, lines = [] }: {
         <div className="flex gap-1" role="group" aria-label="Unité de temps">
           {TIMEFRAMES.map((t) => (
             <button key={t} onClick={() => { setStatus("loading"); setTf(t) }} aria-pressed={tf === t}
-              className={cn("rounded-md px-2 py-1 text-xs font-semibold", tf === t ? "bg-violet text-white" : "text-muted-foreground hover:bg-surface-2")}>
+              className={cn("rounded-md px-2 py-1 text-xs font-semibold", tf === t ? "bg-violet-strong text-white" : "text-muted-foreground hover:bg-surface-2")}>
               {t}
             </button>
           ))}

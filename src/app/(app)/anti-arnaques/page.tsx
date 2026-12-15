@@ -24,7 +24,7 @@ export default function AntiScamPage() {
         </ul>
       </section>
       <Link href="/jeux/scam-ou-pas" className="flex items-center gap-4 rounded-2xl border border-violet/50 bg-violet/10 p-5 hover:bg-violet/15">
-        <ShieldAlert className="size-8 text-violet" />
+        <ShieldAlert className="size-8 text-violet-soft" />
         <div className="flex-1"><p className="font-bold">Mini-jeu « Scam ou pas ? »</p><p className="text-sm text-muted-foreground">Fiches tokens et messages réalistes : à toi de trancher.</p></div>
         <ArrowRight className="size-5" />
       </Link>

@@ -61,6 +61,9 @@
   --color-gain: var(--rp-gain);
   --color-loss: var(--rp-loss);
   --color-violet: var(--rp-accent);
+  /* Accessible variants (WCAG AA): text on dark surfaces, and fill behind white text. */
+  --color-violet-soft: #A78BFA;
+  --color-violet-strong: #7C3AED;
   --color-warn: var(--rp-warn);
   --color-surface: var(--rp-surface);
   --color-surface-2: var(--rp-surface-2);

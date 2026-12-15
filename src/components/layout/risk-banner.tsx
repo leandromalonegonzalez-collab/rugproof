@@ -27,7 +27,7 @@ export function FictiveMoneyBanner({ className }: { className?: string }) {
     <div
       role="note"
       data-testid="fictive-banner"
-      className={cn("sticky top-0 z-40 w-full bg-violet py-1 text-center text-xs font-bold tracking-[0.2em] text-white uppercase", className)}
+      className={cn("sticky top-0 z-40 w-full bg-violet-strong py-1 text-center text-xs font-bold tracking-[0.2em] text-white uppercase", className)}
     >
       Argent fictif · Compte démo · Aucune transaction réelle
     </div>

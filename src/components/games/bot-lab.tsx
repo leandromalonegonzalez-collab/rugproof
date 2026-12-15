@@ -140,7 +140,7 @@ export function BotLab() {
           <div className="flex flex-wrap items-center gap-2">
             {!done && <Button size="sm" onClick={() => setPlaying(!playing)}>{playing ? <><Pause /> Pause</> : <><Play /> Reprendre</>}</Button>}
             {REPLAY_SPEEDS.map((s, k) => (
-              <button key={s.label} onClick={() => setSpeed(k)} aria-pressed={speed === k} className={cn("rounded-md px-2 py-1 text-xs font-semibold", speed === k ? "bg-violet text-white" : "text-muted-foreground")}>{s.label}</button>
+              <button key={s.label} onClick={() => setSpeed(k)} aria-pressed={speed === k} className={cn("rounded-md px-2 py-1 text-xs font-semibold", speed === k ? "bg-violet-strong text-white" : "text-muted-foreground")}>{s.label}</button>
             ))}
             {!done && <Button size="sm" variant="ghost" onClick={() => setIdx(total)} data-testid="bot-skip"><SkipForward /> Aller à la fin</Button>}
             {done && <Button size="sm" variant="outline" onClick={launch}><RotateCcw /> Autre séance</Button>}

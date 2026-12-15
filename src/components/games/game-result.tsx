@@ -8,7 +8,7 @@ export function GameResult({ score, max, title, children, onReplay }: { score: n
   const pct = max ? score / max : 0
   return (
     <div className="space-y-4 rounded-2xl border border-violet/50 bg-violet/10 p-6 text-center" data-testid="game-result">
-      <Trophy className="mx-auto size-10 text-violet" />
+      <Trophy className="mx-auto size-10 text-violet-soft" />
       <p className="text-sm text-muted-foreground">{title ?? "Score final"}</p>
       <p className="font-display text-4xl font-bold">{score} <span className="text-xl text-muted-foreground">/ {max}</span></p>
       <p className="text-sm">{pct >= 0.8 ? "Excellent réflexe de gestion du risque." : pct >= 0.5 ? "Correct. Relis les explications pour gagner en régularité." : "Pas grave : c'est ici qu'on apprend, pas avec de l'argent réel."}</p>

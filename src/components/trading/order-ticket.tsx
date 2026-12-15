@@ -97,7 +97,7 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
         {(["market", "limit"] as Mode[]).map((m) => (
           <button key={m} onClick={() => { setMode(m); if (m === "limit" && !limitPrice) setLimitPrice(String(Number((price * 0.95).toPrecision(4)))) }}
             aria-pressed={mode === m}
-            className={cn("rounded-md py-1.5 text-sm font-semibold", mode === m ? "bg-violet text-white" : "text-muted-foreground")}>
+            className={cn("rounded-md py-1.5 text-sm font-semibold", mode === m ? "bg-violet-strong text-white" : "text-muted-foreground")}>
             {m === "market" ? "Au marché" : "Limite"}
           </button>
         ))}
@@ -120,7 +120,7 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
               className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{p} %</button>
           ))}
           <button type="button" onClick={sizeFor1Pct} disabled={!sl}
-            className="inline-flex items-center gap-1 rounded-md border border-violet/50 px-2 py-0.5 text-xs text-violet disabled:opacity-40">
+            className="inline-flex items-center gap-1 rounded-md border border-violet/50 px-2 py-0.5 text-xs text-violet-soft disabled:opacity-40">
             <Calculator className="size-3" /> Taille pour risquer 1 %
           </button>
         </div>

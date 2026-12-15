@@ -53,7 +53,7 @@ export function Lexicon() {
                   <span className="text-muted-foreground">Liés :</span>
                   {t.related.map((r) => {
                     const rt = GLOSSARY_BY_SLUG.get(r)
-                    return rt ? <a key={r} href={`#${r}`} className="rounded-full bg-surface-2 px-2 py-0.5 hover:text-violet">{rt.term}</a> : null
+                    return rt ? <a key={r} href={`#${r}`} className="rounded-full bg-surface-2 px-2 py-0.5 hover:text-violet-soft">{rt.term}</a> : null
                   })}
                 </p>
               )}

@@ -153,7 +153,7 @@ export function ReplayGame() {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => setPlaying(!playing)} data-testid="play">{playing ? <><Pause /> Pause</> : <><Play /> {idx ? "Reprendre" : "Lancer"}</>}</Button>
         {REPLAY_SPEEDS.map((s, k) => (
-          <button key={s.label} onClick={() => setSpeed(k)} aria-pressed={speed === k} className={cn("rounded-md px-2 py-1 text-xs font-semibold", speed === k ? "bg-violet text-white" : "text-muted-foreground")}>{s.label}</button>
+          <button key={s.label} onClick={() => setSpeed(k)} aria-pressed={speed === k} className={cn("rounded-md px-2 py-1 text-xs font-semibold", speed === k ? "bg-violet-strong text-white" : "text-muted-foreground")}>{s.label}</button>
         ))}
         <Button size="sm" variant="ghost" onClick={() => finish(session, cash, pos, equity, stats)}>Terminer</Button>
       </div>
