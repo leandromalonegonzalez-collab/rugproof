@@ -1,9 +1,11 @@
 import type { NextRequest } from "next/server"
 import { getMarketProvider } from "@/lib/market"
 import { isAddress, isChain, TIMEFRAMES, type Timeframe } from "@/lib/market/types"
-import { bad, respond } from "../respond"
+import { bad, rateLimited, respond } from "../respond"
 
 export async function GET(req: NextRequest) {
+  const limited = rateLimited(req)
+  if (limited) return limited
   const sp = req.nextUrl.searchParams
   const chain = sp.get("chain") ?? ""
   const pair = sp.get("pair") ?? ""

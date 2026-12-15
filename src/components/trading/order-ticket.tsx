@@ -44,7 +44,8 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const price = pair.priceUsd
-  const equity = equityOf({ cash, positions }, quotes)
+  const orders = usePortfolio((s) => s.orders)
+  const equity = equityOf({ cash, positions, orders }, quotes)
   const entry = mode === "limit" ? num(limitPrice) : price
   const usd = num(amount)
   const sl = useSl && num(slPct) > 0 && num(slPct) < 100 ? entry * (1 - num(slPct) / 100) : null
@@ -74,8 +75,9 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
     if (mode === "limit") {
       if (!(entry < price)) return setMsg({ ok: false, text: "Un achat limite se place sous le prix actuel (sinon, achète au marché)." })
       if (usd + fee > cash) return setMsg({ ok: false, text: "Solde démo insuffisant (frais inclus)." })
-      placeLimit({ ...market, kind: "limit-buy", triggerPrice: entry, usdAmount: usd, stopLoss: sl, takeProfit: tp, reason: reason.trim() })
-      setMsg({ ok: true, text: `Ordre limite placé à ${fmtPrice(entry)}. Il s'exécutera si le prix descend jusque-là.` })
+      const placed = placeLimit({ ...market, kind: "limit-buy", triggerPrice: entry, usdAmount: usd, stopLoss: sl, takeProfit: tp, reason: reason.trim() })
+      if (!placed.ok) return setMsg({ ok: false, text: placed.error ?? "Ordre refusé." })
+      setMsg({ ok: true, text: `Ordre limite placé à ${fmtPrice(entry)}. Le montant est bloqué jusqu'à l'exécution ou l'annulation.` })
     } else {
       const r = buy({ market, quote: { price, liquidityUsd: pair.liquidityUsd }, usd, stopLoss: sl, takeProfit: tp, reason: reason.trim() })
       if (!r.ok) return setMsg({ ok: false, text: r.error ?? "Ordre refusé." })
