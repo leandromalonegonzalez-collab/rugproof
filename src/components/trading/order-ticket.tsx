@@ -8,12 +8,13 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { usePortfolio, equityOf } from "@/lib/trading-store"
 import { useQuotes } from "@/lib/quotes-store"
-import { buyExecution, sellExecution, feeFor, guardrails, positionSizeUsd, riskReward, type MarketRef } from "@/lib/logic/trading"
+import { buyExecution, sellExecution, executeSell, feeFor, guardrails, positionSizeUsd, riskReward, type MarketRef } from "@/lib/logic/trading"
 import type { TokenPair } from "@/lib/market/types"
 import { cn, fmtPrice, fmtUsd } from "@/lib/utils"
 import { applyRewards } from "./market-ticker"
 
 type Mode = "market" | "limit"
+type Side = "buy" | "sell"
 
 const num = (s: string) => {
   const n = Number(s.replace(",", ".").replace(/\s/g, ""))
@@ -24,8 +25,107 @@ export function marketRefOf(p: TokenPair): MarketRef {
   return { chainId: p.chainId, pairAddress: p.pairAddress, tokenAddress: p.baseToken.address, symbol: p.baseToken.symbol, name: p.baseToken.name }
 }
 
-/** Buy ticket for the demo account: market or limit, stop-loss / take-profit in %, mandatory entry reason. */
+/** Order ticket for the demo account: buy and sell tabs. */
 export function OrderTicket({ pair }: { pair: TokenPair }) {
+  const [side, setSide] = useState<Side>("buy")
+  const held = usePortfolio((s) => s.positions.filter((p) => p.chainId === pair.chainId && p.pairAddress === pair.pairAddress).length)
+  return (
+    <div className="space-y-4 rounded-2xl border border-border bg-surface p-4" data-testid="order-ticket">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1" role="group" aria-label="Sens de l'ordre">
+        {(["buy", "sell"] as Side[]).map((sd) => (
+          <button key={sd} type="button" onClick={() => setSide(sd)} aria-pressed={side === sd} data-testid={`side-${sd}`}
+            className={cn("rounded-md py-1.5 text-sm font-semibold", side === sd ? (sd === "buy" ? "bg-gain text-black" : "bg-loss text-white") : "text-muted-foreground")}>
+            {sd === "buy" ? "Acheter" : <>Vendre{held > 0 && <span className="ml-1 text-xs">({held})</span>}</>}
+          </button>
+        ))}
+      </div>
+      {side === "buy" ? <BuyForm pair={pair} /> : <SellForm pair={pair} />}
+    </div>
+  )
+}
+
+/** Sell form: pick a position on this token and a share of it, see what you get back, sell at market. */
+function SellForm({ pair }: { pair: TokenPair }) {
+  const positions = usePortfolio((s) => s.positions).filter((p) => p.chainId === pair.chainId && p.pairAddress === pair.pairAddress)
+  const sell = usePortfolio((s) => s.sell)
+  const pushNotices = useQuotes((s) => s.pushNotices)
+  const [posId, setPosId] = useState<string | null>(null)
+  const [share, setShare] = useState(100)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const p = positions.find((x) => x.id === posId) ?? positions[0]
+  // The ticket only renders once the live pair is loaded, so its price is always available here.
+  const quote = { price: pair.priceUsd, liquidityUsd: pair.liquidityUsd }
+  const qty = p ? p.qty * share / 100 : 0
+  const preview = p && qty > 0 ? executeSell({ position: p, marketPrice: quote.price, qty, liquidityUsd: quote.liquidityUsd }) : null
+
+  const submit = () => {
+    setMsg(null)
+    if (!p) return setMsg({ ok: false, text: `Tu n'as pas de ${pair.baseToken.symbol} à vendre.` })
+    const r = sell(p.id, quote, qty)
+    if (!r.ok) return setMsg({ ok: false, text: r.error ?? "Vente refusée." })
+    if (r.fill) { pushNotices([r.fill]); applyRewards([r.fill]) }
+    const pnl = r.fill!.realizedPnl ?? 0
+    setMsg({ ok: true, text: `Vente fictive exécutée à ${fmtPrice(r.fill!.price)} : ${fmtUsd(r.fill!.usd)} récupérés (${pnl >= 0 ? "+" : "−"}${fmtUsd(Math.abs(pnl))}).` })
+    setPosId(null)
+    setShare(100)
+  }
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-lg font-bold">Vendre {pair.baseToken.symbol}</h2>
+        <span className="text-xs text-muted-foreground">Prix : {fmtPrice(pair.priceUsd)}</span>
+      </div>
+      {!positions.length ? (
+        <p className="text-sm text-muted-foreground" data-testid="sell-empty">Tu n&apos;as pas de {pair.baseToken.symbol} en portefeuille. Achète d&apos;abord, puis reviens ici pour vendre.</p>
+      ) : (
+        <>
+          {positions.length > 1 && (
+            <div className="space-y-1">
+              <Label htmlFor="sell-pos">Position</Label>
+              <select id="sell-pos" value={p?.id} onChange={(e) => setPosId(e.target.value)}
+                className="w-full rounded-md border border-border bg-surface-2 px-2 py-1.5 text-sm">
+                {positions.map((x, i) => <option key={x.id} value={x.id}>#{i + 1} · entrée {fmtPrice(x.entryPrice)} · {fmtUsd(x.costUsd)}</option>)}
+              </select>
+            </div>
+          )}
+          {p && (
+            <p className="text-xs text-muted-foreground">Tu détiens {p.qty.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} {p.symbol} (entrée {fmtPrice(p.entryPrice)}).</p>
+          )}
+          <div className="space-y-1">
+            <span className="text-sm font-medium">Quantité à vendre</span>
+            <div className="grid grid-cols-4 gap-1" role="group" aria-label="Part à vendre">
+              {[25, 50, 75, 100].map((v) => (
+                <button key={v} type="button" onClick={() => setShare(v)} aria-pressed={share === v}
+                  className={cn("rounded-md border py-1 text-xs font-semibold", share === v ? "border-loss bg-loss/15 text-loss" : "border-border text-muted-foreground")}>
+                  {v === 100 ? "Tout" : `${v} %`}
+                </button>
+              ))}
+            </div>
+          </div>
+          {preview?.ok && (
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-surface-2 p-3 text-xs" data-testid="sell-preview">
+              <dt className="text-muted-foreground">Prix moyen estimé</dt><dd className="text-right">{fmtPrice(preview.fill.price)}</dd>
+              <dt className="text-muted-foreground">Slippage estimé</dt><dd className={cn("text-right", preview.fill.slippagePct > 2 && "text-warn")}>{preview.fill.slippagePct.toFixed(2).replace(".", ",")} %</dd>
+              <dt className="text-muted-foreground">Frais (0,3 % + réseau)</dt><dd className="text-right">{fmtUsd(preview.fill.feeUsd)}</dd>
+              <dt className="text-muted-foreground">Tu récupères</dt><dd className="text-right font-semibold">{fmtUsd(preview.fill.usd)}</dd>
+              <dt className="text-muted-foreground">Gain / perte réalisé</dt>
+              <dd className={cn("text-right font-semibold", (preview.fill.realizedPnl ?? 0) >= 0 ? "text-gain" : "text-loss")}>{fmtUsd(preview.fill.realizedPnl ?? 0)}</dd>
+            </dl>
+          )}
+          <Button className="w-full" variant="destructive" onClick={submit} data-testid="submit-sell">
+            {share === 100 ? "Tout vendre" : `Vendre ${share} %`} (argent fictif)
+          </Button>
+        </>
+      )}
+      {msg && <p role="status" className={cn("text-sm", msg.ok ? "text-gain" : "text-loss")}>{msg.text}</p>}
+    </>
+  )
+}
+
+/** Buy form: market or limit, stop-loss / take-profit in %, mandatory entry reason. */
+function BuyForm({ pair }: { pair: TokenPair }) {
   const cash = usePortfolio((s) => s.cash)
   const positions = usePortfolio((s) => s.positions)
   const buy = usePortfolio((s) => s.buy)
@@ -89,7 +189,7 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-surface p-4" data-testid="order-ticket">
+    <>
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-bold">Acheter {pair.baseToken.symbol}</h2>
         <span className="text-xs text-muted-foreground">Dispo : {fmtUsd(cash)}</span>
@@ -179,6 +279,6 @@ export function OrderTicket({ pair }: { pair: TokenPair }) {
         {mode === "market" ? "Acheter (argent fictif)" : "Placer l'ordre limite"}
       </Button>
       {msg && <p role="status" className={cn("text-sm", msg.ok ? "text-gain" : "text-loss")}>{msg.text}</p>}
-    </div>
+    </>
   )
 }
