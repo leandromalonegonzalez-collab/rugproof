@@ -73,6 +73,135 @@ const indicateurs = mod("intermediaire", "indicateurs", { title: "Indicateurs (e
   },
 ])
 
+const analyse = mod("intermediaire", "analyse-graphique", { title: "Analyse de graphiques", emoji: "📉", description: "Types de graphiques, échelle log, figures de bougies, figures chartistes, divergences, méthode complète." }, [
+  {
+    slug: "types-de-graphiques", title: "Ligne, barres, bougies : les 3 graphiques de base", minutes: 4,
+    blocks: [
+      { type: "p", text: "Un même historique de prix peut s'afficher de plusieurs façons. Ce sont les mêmes données, présentées avec plus ou moins de détail." },
+      { type: "diagram", id: "chart-types" },
+      { type: "list", items: [
+        "**[[Graphique en ligne]]** : relie les prix de clôture. Parfait pour voir la tendance de fond, mais il cache les mèches, donc les pics et les chutes intra-période.",
+        "**[[Barres OHLC]]** : un trait vertical du plus bas au plus haut, un tiret à gauche pour l'ouverture, un tiret à droite pour la clôture. Même information qu'une bougie, plus sobre.",
+        "**[[Bougies|bougie]]** : le format par défaut de DexScreener et du compte démo. Le corps coloré rend la lutte acheteurs/vendeurs visible d'un coup d'œil.",
+        "**Graphique en aire** : une ligne dont le dessous est coloré. Joli pour un résumé, inutile pour décider d'une entrée.",
+      ] },
+      { type: "callout", tone: "tip", text: "Passe en ligne pour juger la tendance sur plusieurs semaines, puis reviens en bougies pour placer ton entrée et ton stop." },
+      { type: "callout", tone: "warn", text: "Un graphique en ligne peut masquer une mèche de −60 % : un stop placé à −30 % aurait été touché alors que la ligne semble calme." },
+    ],
+    quiz: [
+      { id: "q1", q: "Que cache un graphique en ligne ?", options: ["La clôture", "Les plus hauts et plus bas de chaque période", "La date", "Le nom du token"], answer: 1, explain: "Il ne relie que les clôtures : les mèches disparaissent." },
+      { id: "q2", q: "Barres OHLC et bougies contiennent…", options: ["La même information, dessinée autrement", "Des données différentes", "Seulement le volume", "Seulement la clôture"], answer: 0, explain: "Ouverture, plus haut, plus bas, clôture dans les deux cas." },
+    ],
+  },
+  {
+    slug: "heikin-ashi-renko", title: "Heikin Ashi et Renko : les graphiques lissés", minutes: 4,
+    blocks: [
+      { type: "p", text: "Certains graphiques filtrent le bruit pour rendre la tendance plus lisible. Ils sont utiles, à condition de savoir qu'ils **ne montrent pas les vrais prix**." },
+      { type: "diagram", id: "heikin-renko" },
+      { type: "h", text: "Heikin Ashi" },
+      { type: "p", text: "Chaque bougie [[Heikin Ashi]] est une moyenne : clôture = moyenne de l'ouverture, du haut, du bas et de la clôture ; ouverture = milieu de la bougie précédente. Résultat : des séries de bougies de la même couleur." },
+      { type: "list", items: ["Bougies vertes **sans mèche basse** : tendance haussière forte.", "Bougies rouges **sans mèche haute** : tendance baissière forte.", "Petits corps avec mèches des deux côtés : indécision, possible changement."] },
+      { type: "h", text: "Renko" },
+      { type: "p", text: "Le [[Renko]] dessine des briques de taille fixe (par exemple 5 %) et **ignore le temps** : s'il ne se passe rien pendant 6 heures, aucune brique n'apparaît. Les supports et résistances y sont très nets." },
+      { type: "callout", tone: "danger", text: "Ne place jamais un ordre en lisant le prix sur un Heikin Ashi ou un Renko : le prix affiché n'est pas celui du marché. Vérifie toujours sur un graphique en bougies classique." },
+    ],
+    quiz: [
+      { id: "q1", q: "Une série de bougies Heikin Ashi vertes sans mèche basse indique…", options: ["Une tendance haussière forte", "Un rug pull", "Un volume nul", "Une erreur"], answer: 0, explain: "L'absence de mèche basse signifie que la moyenne ne recule pas : tendance nette." },
+      { id: "q2", q: "Sur un graphique Renko, une nouvelle brique apparaît quand…", options: ["Une heure passe", "Le prix bouge d'un montant fixe", "Un holder achète", "Le volume double"], answer: 1, explain: "Le Renko ignore le temps : seul le mouvement de prix compte." },
+      { id: "q3", q: "Peut-on lire son prix d'entrée exact sur un Heikin Ashi ?", options: ["Oui", "Non, ce sont des prix moyennés", "Seulement sur Solana", "Seulement en 1 jour"], answer: 1, explain: "Les bougies Heikin Ashi sont calculées, elles ne montrent pas les prix réels." },
+    ],
+  },
+  {
+    slug: "echelle-log", title: "Échelle linéaire ou logarithmique", minutes: 4,
+    blocks: [
+      { type: "p", text: "Sur une échelle **linéaire**, chaque centimètre vaut le même nombre de dollars. Sur une [[échelle logarithmique]], chaque centimètre vaut le même **pourcentage**." },
+      { type: "diagram", id: "log-scale" },
+      { type: "list", items: ["Un memecoin qui passe de 0,01 $ à 1 $ fait ×100. En linéaire, toute la hausse semble concentrée à la fin, et le début est écrasé contre l'axe.", "En log, un ×10 a toujours la même hauteur : tu vois les vraies phases d'accélération et de ralentissement.", "Une ligne de tendance tracée en linéaire et en log ne passe pas aux mêmes endroits. Sur les gros mouvements, la version log est la plus pertinente."] },
+      { type: "h", text: "Prix ou market cap ?" },
+      { type: "p", text: "DexScreener permet d'afficher la [[market cap]] à la place du prix. La forme du graphique est la même (le prix est multiplié par la supply), mais raisonner en market cap évite l'illusion des prix minuscules : « 0,00001 $ » ne veut pas dire « pas cher »." },
+      { type: "callout", tone: "tip", text: "Réflexe : dès qu'un graphique couvre plus d'un ×3, passe en échelle log (bouton « log » en bas à droite sur la plupart des outils)." },
+    ],
+    quiz: [
+      { id: "q1", q: "Sur une échelle log, passer de 0,1 $ à 1 $ prend la même hauteur que…", options: ["De 1 $ à 2 $", "De 0,01 $ à 0,1 $", "De 0,5 $ à 1 $", "Rien"], answer: 1, explain: "Ce sont deux ×10 : même hauteur en logarithmique." },
+      { id: "q2", q: "Pourquoi préférer la log pour un memecoin qui a fait ×50 ?", options: ["Elle montre les variations en pourcentage", "Elle cache les pertes", "Elle est plus jolie", "Elle est obligatoire"], answer: 0, explain: "En linéaire, le début du mouvement est écrasé et illisible." },
+    ],
+  },
+  {
+    slug: "figures-de-bougies", title: "Figures de bougies : doji, marteau, avalement", minutes: 5,
+    blocks: [
+      { type: "p", text: "Certaines bougies, ou groupes de bougies, racontent un rapport de force particulier. Elles n'ont de sens qu'**à un endroit clé** : sur un support, une résistance, ou après un long mouvement." },
+      { type: "diagram", id: "candle-patterns" },
+      { type: "list", items: [
+        "**[[Doji]]** : ouverture ≈ clôture. Personne n'a gagné la période. Après une longue hausse, c'est un signal d'essoufflement possible.",
+        "**[[Marteau]]** : petit corps en haut, longue [[mèche]] basse. Les vendeurs ont poussé fort, les acheteurs ont tout repris. Intéressant sur un support.",
+        "**Étoile filante** : l'inverse du marteau, longue mèche haute. Rejet des prix hauts, souvent sous une résistance.",
+        "**[[Avalement]] haussier** : une bougie verte dont le corps englobe entièrement la rouge précédente. L'avalement baissier est la version inverse.",
+      ] },
+      { type: "example", title: "Lecture correcte", text: "Le token revient sur son support à 0,020 $ en 1 h. Une bougie marteau se forme, avec un volume supérieur aux bougies précédentes. Tu as un **indice**, pas une certitude : tu attends la clôture de la bougie suivante au-dessus du marteau avant d'agir, stop sous la mèche." },
+      { type: "callout", tone: "warn", text: "Une figure ne compte qu'une fois la bougie **clôturée**. Un marteau à mi-période peut finir en grosse bougie rouge. Et sur un memecoin peu liquide, un seul ordre suffit à dessiner n'importe quelle figure." },
+    ],
+    quiz: [
+      { id: "q1", q: "Un doji signifie…", options: ["Indécision : ouverture et clôture presque égales", "Hausse garantie", "Rug pull", "Volume énorme"], answer: 0, explain: "Ni les acheteurs ni les vendeurs n'ont pris le dessus." },
+      { id: "q2", q: "Un marteau est le plus intéressant…", options: ["N'importe où", "Sur un support, après une baisse", "Au milieu d'un range", "Sur un token de 2 minutes"], answer: 1, explain: "Une figure prend du sens à un niveau clé." },
+      { id: "q3", q: "Quand une figure de bougie est-elle valide ?", options: ["Dès qu'elle apparaît", "Une fois la bougie clôturée", "Quand un influenceur la partage", "Jamais"], answer: 1, explain: "Avant la clôture, la bougie peut complètement changer de forme." },
+    ],
+  },
+  {
+    slug: "figures-chartistes", title: "Figures chartistes : double sommet, tête-épaules, triangle, drapeau", minutes: 5,
+    blocks: [
+      { type: "p", text: "Une [[figure chartiste]] est une forme dessinée par le prix sur des dizaines de bougies. Elle sert surtout à repérer **où** le scénario est validé ou invalidé." },
+      { type: "diagram", id: "chart-patterns" },
+      { type: "list", items: [
+        "**[[Double sommet]]** : deux échecs sur la même [[résistance]]. Le signal baissier n'est validé que si le prix casse le creux entre les deux sommets. (Le double creux est la version haussière.)",
+        "**[[Tête-épaules]]** : trois sommets, celui du milieu plus haut. La cassure de la « ligne de cou » valide la figure.",
+        "**[[Triangle]]** : le prix se resserre entre deux lignes. La [[cassure]], avec du volume, indique souvent la direction suivante.",
+        "**[[Drapeau]]** : après une hausse verticale (le mât), le prix consolide en pente douce. Une reprise au-dessus du drapeau prolonge souvent le mouvement.",
+      ] },
+      { type: "callout", tone: "danger", text: "Sur les memecoins, le « bull flag » est la figure préférée des pumpers : ils laissent le prix consolider pour attirer les acheteurs, puis vendent sur la cassure. Les [[fakeout|fakeout]]s sont fréquents : attends la clôture au-delà du niveau et un volume réel." },
+      { type: "callout", tone: "tip", text: "Une figure te donne surtout un **point d'invalidation** : l'endroit où ton idée est fausse. C'est là que va ton stop-loss." },
+    ],
+    quiz: [
+      { id: "q1", q: "Un double sommet est validé quand…", options: ["Le prix touche le second sommet", "Le prix casse le creux entre les deux sommets", "Le volume est nul", "Le RSI dépasse 70"], answer: 1, explain: "Tant que le creux tient, ce n'est qu'un range." },
+      { id: "q2", q: "Le principal intérêt d'une figure chartiste est…", options: ["Prédire le prix exact", "Donner un niveau d'invalidation pour placer son stop", "Garantir un gain", "Remplacer la checklist anti-rug"], answer: 1, explain: "Elle dit où ton scénario devient faux." },
+      { id: "q3", q: "Un bull flag sur un memecoin de 3 heures :", options: ["Achat sans risque", "Figure souvent exploitée par les pumpers, prudence", "Signe d'audit", "Signal d'airdrop"], answer: 1, explain: "Les fakeouts sont très fréquents sur les tokens jeunes et manipulés." },
+    ],
+  },
+  {
+    slug: "divergences-fibonacci", title: "Divergences et retracements de Fibonacci", minutes: 4,
+    blocks: [
+      { type: "p", text: "Une [[divergence]] apparaît quand le prix et un indicateur ne racontent pas la même histoire. Exemple : le prix fait un plus haut, mais le [[RSI]] fait un plus bas. La hausse avance avec de moins en moins de force." },
+      { type: "list", items: ["**Divergence baissière** : prix plus haut, RSI plus bas → essoufflement de la hausse.", "**Divergence haussière** : prix plus bas, RSI plus haut → la baisse ralentit.", "Une divergence peut durer longtemps avant que le prix ne réagisse, ou ne jamais aboutir."] },
+      { type: "p", text: "Les niveaux de [[Fibonacci]] (38,2 %, 50 %, 61,8 %) se tracent entre un creux et un sommet. Ils indiquent les zones où un [[retracement]] est souvent surveillé par les traders." },
+      { type: "example", title: "Calcul", text: "Le token passe de 0,010 $ à 0,030 $. Le retracement de 50 % est à 0,020 $ (0,030 − 0,5 × 0,020). Le 61,8 % est à environ 0,0176 $. Si un ancien support se trouve aussi vers 0,020 $, tu as une [[confluence]]." },
+      { type: "callout", tone: "warn", text: "Fibonacci n'a rien de magique : ces niveaux fonctionnent parfois parce que beaucoup de gens les regardent. Sans liquidité ni acheteurs, le prix les traverse comme s'ils n'existaient pas." },
+    ],
+    quiz: [
+      { id: "q1", q: "Prix plus haut, RSI plus bas :", options: ["Divergence baissière", "Divergence haussière", "Confluence", "Rug pull"], answer: 0, explain: "La hausse continue avec moins de force." },
+      { id: "q2", q: "Hausse de 1 $ à 3 $. Retracement de 50 % ?", options: ["1,5 $", "2 $", "2,5 $", "1 $"], answer: 1, explain: "3 − 0,5 × 2 = 2 $." },
+    ],
+  },
+  {
+    slug: "methode-analyse", title: "Analyser un graphique en 6 étapes", minutes: 5,
+    blocks: [
+      { type: "p", text: "Tout ce module se résume en une routine. Applique-la dans le compte démo avant chaque trade, dans cet ordre." },
+      { type: "list", ordered: true, items: [
+        "**Sécurité d'abord** : liquidité, holders, âge du pool, checklist anti-rug. Si ça échoue, inutile de regarder le graphique.",
+        "**Contexte long** : unité 4 h ou 1 j, en ligne ou en log. Tendance haussière, baissière ou [[range]] ?",
+        "**Niveaux** : trace les [[support]]s et résistances évidents, les sommets et creux récents.",
+        "**Déclencheur** : descends en 15 min ou 1 h et attends un signal clair à ton niveau (figure de bougie clôturée, cassure avec volume).",
+        "**Confirmation** : volume réel (pas de [[wash trading]]), indicateurs dans le même sens, pas de divergence contraire.",
+        "**Plan écrit** : entrée, stop au point d'invalidation, objectifs sur les prochaines résistances, taille de position selon la règle du 1 %.",
+      ] },
+      { type: "callout", tone: "warn", text: "Pièges propres aux memecoins : historique de quelques heures (pas assez de bougies pour une figure fiable), trous dans le graphique quand personne ne trade, mèches créées par un seul ordre, et graphiques affichés sur une paire à liquidité minuscule." },
+      { type: "callout", tone: "tip", text: "Si tu n'arrives pas à écrire en une phrase pourquoi tu entres et où ton idée devient fausse, tu n'as pas de trade : tu as une envie." },
+    ],
+    quiz: [
+      { id: "q1", q: "Première étape avant d'analyser le graphique d'un memecoin ?", options: ["Chercher une figure", "Vérifier la sécurité (liquidité, holders, anti-rug)", "Tracer Fibonacci", "Lire les commentaires"], answer: 1, explain: "Un beau graphique ne protège pas d'un rug pull." },
+      { id: "q2", q: "Dans quel ordre utiliser les unités de temps ?", options: ["Courte puis longue", "Longue pour le contexte, puis courte pour l'entrée", "Une seule suffit", "Peu importe"], answer: 1, explain: "Le contexte d'abord, le timing ensuite." },
+    ],
+  },
+])
+
 const plan = mod("intermediaire", "plan-de-trade", { title: "Le plan de trade", emoji: "🗺️", description: "Entrée, stop-loss, take-profit, taille de position, ratio risque/rendement." }, [
   {
     slug: "plan-avant-entree", title: "Tout décider avant d'acheter", minutes: 4,
@@ -173,8 +302,8 @@ const dexscreener = mod("intermediaire", "lire-dexscreener", { title: "Lire une 
 export const intermediaire: LevelCourse = {
   level: "intermediaire",
   title: "Intermédiaire",
-  tagline: "Lire un graphique, construire un plan, maîtriser ses émotions.",
-  modules: [graphiques, indicateurs, plan, psycho, dexscreener],
+  tagline: "Analyser un graphique, construire un plan, maîtriser ses émotions.",
+  modules: [graphiques, indicateurs, analyse, plan, psycho, dexscreener],
   examSize: 20,
   examBank: [
     { id: "e1", q: "Une bougie contient…", options: ["Ouverture, plus haut, plus bas, clôture", "Le nombre de holders", "La liquidité", "Le prix moyen du jour seulement"], answer: 0, explain: "OHLC : open, high, low, close." },
@@ -202,5 +331,13 @@ export const intermediaire: LevelCourse = {
     { id: "e23", q: "Un support cassé devient souvent…", options: ["Une résistance", "Un airdrop", "Un honeypot", "Une moyenne mobile"], answer: 0, explain: "Les acheteurs piégés revendent à leur prix d'entrée." },
     { id: "e24", q: "Un stop-loss protège-t-il d'un rug instantané ?", options: ["Oui, totalement", "Non : le prix peut sauter le stop", "Oui, sur Solana", "Seulement la nuit"], answer: 1, explain: "Lors d'un effondrement, l'exécution se fait bien plus bas." },
     { id: "e25", q: "Ratio 1:1 avec 45 % de réussite :", options: ["Perdant à long terme (surtout avec les frais)", "Gagnant", "Neutre exactement", "Dépend du logo"], answer: 0, explain: "0,45 − 0,55 = −0,1 R par trade, frais en plus." },
+    { id: "e26", q: "Un graphique en ligne relie…", options: ["Les prix de clôture", "Les plus hauts", "Les volumes", "Les holders"], answer: 0, explain: "Il cache les mèches de chaque période." },
+    { id: "e27", q: "Heikin Ashi et Renko servent surtout à…", options: ["Lisser le bruit pour lire la tendance", "Lire le prix exact", "Vérifier la liquidité", "Détecter un honeypot"], answer: 0, explain: "Ils ne montrent pas les prix réels du marché." },
+    { id: "e28", q: "Sur une échelle log, un même écart vertical représente…", options: ["Le même montant en $", "Le même pourcentage", "Le même volume", "Le même nombre de bougies"], answer: 1, explain: "D'où son intérêt pour les mouvements ×10 ou ×100." },
+    { id: "e29", q: "Une longue mèche basse et un petit corps en haut, sur un support :", options: ["Un marteau", "Un doji", "Une étoile filante", "Un avalement baissier"], answer: 0, explain: "Les vendeurs ont été repoussés." },
+    { id: "e30", q: "Une tête-épaules est validée par…", options: ["La cassure de la ligne de cou", "Le troisième sommet", "Un tweet", "Le RSI à 50"], answer: 0, explain: "Avant la cassure, rien n'est confirmé." },
+    { id: "e31", q: "Prix plus bas, RSI plus haut :", options: ["Divergence haussière", "Divergence baissière", "Fakeout", "Wash trading"], answer: 0, explain: "La baisse perd de sa force." },
+    { id: "e32", q: "Hausse de 0,02 $ à 0,06 $. Retracement de 50 % ?", options: ["0,03 $", "0,04 $", "0,05 $", "0,02 $"], answer: 1, explain: "0,06 − 0,5 × 0,04 = 0,04 $." },
+    { id: "e33", q: "Une figure de bougie est fiable…", options: ["Dès qu'elle apparaît", "Après clôture et à un niveau clé", "Sur un token de 10 minutes", "Si elle est verte"], answer: 1, explain: "Hors niveau clé et avant clôture, elle ne dit presque rien." },
   ],
 }
