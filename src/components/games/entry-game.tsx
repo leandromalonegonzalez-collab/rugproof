@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FIXTURES } from "@/lib/market/fixtures"
 import { rng } from "@/lib/logic/exam"
+import { analyzeRound } from "@/lib/logic/games/entry-analysis"
 import { evaluateEntry, makeRound, type EntryChoice, type EntryOutcome, type EntryRound } from "@/lib/logic/games/entry"
 import { useProgress } from "@/lib/store"
 import { cn, fmtPrice } from "@/lib/utils"
@@ -74,6 +75,12 @@ export function EntryGame() {
   if (exposed && plan.slPct) lines.push({ price: price * (1 - plan.slPct / 100), title: "SL", color: "#FF4D6D" })
   if (exposed && plan.tpPct) lines.push({ price: price * (1 + plan.tpPct / 100), title: "TP", color: "#22E58B" })
 
+  const analysis = outcome ? analyzeRound(round) : null
+  if (analysis) {
+    lines.push({ price: analysis.plan.slPrice, title: "SL modèle", color: "#F5A524" })
+    lines.push({ price: analysis.plan.tpPrice, title: "TP modèle", color: "#8B5CF6" })
+  }
+
   const options: { id: EntryChoice; label: string }[] = round.situation === "flat"
     ? [{ id: "buy", label: "Acheter" }, { id: "wait", label: "Attendre" }]
     : [{ id: "hold", label: "Garder" }, { id: "sell", label: "Vendre" }]
@@ -127,6 +134,29 @@ export function EntryGame() {
             {exposed && <> · ton résultat : <span className={outcome.returnPct >= 0 ? "text-gain" : "text-loss"}>{pct(outcome.returnPct)}</span></>}
           </p>
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{outcome.feedback.map((f) => <li key={f}>{f}</li>)}</ul>
+          {analysis && (
+            <div className="space-y-3 border-t border-border pt-3 text-sm" data-testid="correction">
+              <h3 className="font-display text-lg font-bold">Correction</h3>
+              <div className="space-y-1">
+                <p className="font-semibold">1. Ce que le graphique montrait avant de décider</p>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{analysis.reading.map((r) => <li key={r}>{r}</li>)}</ul>
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold">2. Où placer le stop-loss et le take-profit</p>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                  <li><span className="font-semibold text-[#F5A524]">Stop-loss à −{analysis.plan.slPct.toFixed(1).replace(".", ",")} %</span> ({fmtPrice(analysis.plan.slPrice)}) : {analysis.plan.slWhy}.</li>
+                  <li><span className="font-semibold text-violet">Take-profit à +{analysis.plan.tpPct.toFixed(1).replace(".", ",")} %</span> ({fmtPrice(analysis.plan.tpPrice)}) : {analysis.plan.tpWhy}.</li>
+                  <li>Ratio risque/rendement : {analysis.plan.rr.toFixed(1).replace(".", ",")}. En dessous de 1,5, le trade ne vaut en général pas le risque.</li>
+                  <li>Ton plan : {exposed ? <>stop {plan.slPct ? `−${String(plan.slPct).replace(".", ",")} %` : "aucun"}, objectif {plan.tpPct ? `+${String(plan.tpPct).replace(".", ",")} %` : "aucun"}.</> : "pas de position, donc pas de stop à poser."}</li>
+                </ul>
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold">3. Ce qui s&apos;est passé ensuite</p>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{analysis.hindsight.map((h) => <li key={h}>{h}</li>)}</ul>
+              </div>
+              <p className="text-xs text-muted-foreground">Les lignes orange et violette sur le graphique montrent le plan modèle. C&apos;est une méthode d&apos;apprentissage simple, pas un conseil en investissement.</p>
+            </div>
+          )}
           <Button onClick={next} data-testid="next-round">{i + 1 < ROUNDS ? "Manche suivante" : "Voir le score"}</Button>
         </div>
       )}

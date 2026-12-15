@@ -9,6 +9,7 @@ test("Entrée ou pas ? : 5 manches notées puis score", async ({ page }) => {
     await group.getByRole("button").first().click() // Acheter or Garder
     await page.getByTestId("validate").click()
     await expect(page.getByTestId("round-outcome")).toContainText("/ 100")
+    await expect(page.getByTestId("correction")).toContainText("Stop-loss à")
     await page.getByTestId("next-round").click()
   }
   await expect(page.getByTestId("game-result")).toContainText("/ 500")

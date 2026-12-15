@@ -102,7 +102,8 @@ export function evaluateEntry(round: EntryRound, plan: Plan): EntryOutcome {
     exitIndex = sim.index
     returnPct = (sim.price / price - 1) * 100
     if (round.situation === "holding" && round.holdingEntry) feedback.push(`Ta position était à ${((price / round.holdingEntry - 1) * 100).toFixed(1).replace(".", ",")} % au moment de décider.`)
-    if (returnPct > 0) { decisionScore = 60; feedback.push(sim.exit === "take-profit" ? "Take-profit touché : plan respecté." : "Décision gagnante sur cette fenêtre.") }
+    if (returnPct > 0 && returnPct < 2 && sim.exit === "end") { decisionScore = 45; feedback.push("Gain minime : tu as pris un risque pour presque rien. Sans signal clair, attendre aurait fait pareil.") }
+    else if (returnPct > 0) { decisionScore = 60; feedback.push(sim.exit === "take-profit" ? "Take-profit touché : plan respecté." : "Décision gagnante sur cette fenêtre.") }
     else if (sim.exit === "stop-loss") { decisionScore = 35; feedback.push("Stop touché : perte limitée comme prévu. C'est une « bonne perte ».") }
     else if (returnPct > -10) { decisionScore = 25; feedback.push("Petite perte sans stop déclenché.") }
     else feedback.push(`Perte de ${Math.abs(returnPct).toFixed(1).replace(".", ",")} % : sans plan de sortie, la chute n'avait pas de limite.`)
