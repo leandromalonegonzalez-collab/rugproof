@@ -47,3 +47,16 @@ test("Replay : achat avec stop puis fin de séance notée", async ({ page }) => 
   await page.getByRole("button", { name: "Terminer" }).click()
   await expect(page.getByTestId("game-result")).toContainText("/ 100")
 })
+
+test("Labo des bots : séance commentée puis test sur 30 séances", async ({ page }) => {
+  await page.goto("/jeux")
+  await page.getByTestId("bot-lab-card").click()
+  await expect(page).toHaveURL(/labo-bots/)
+  await page.getByTestId("bot-hasard").click()
+  await page.getByTestId("bot-launch").click()
+  await expect(page.getByTestId("game-chart").locator("canvas").first()).toBeVisible()
+  await page.getByTestId("bot-skip").click()
+  await expect(page.getByTestId("bot-summary")).toContainText("Une séance ne prouve rien")
+  await page.getByTestId("bot-robust").click()
+  await expect(page.getByTestId("bot-robust-result")).toContainText("/30 séances")
+})
