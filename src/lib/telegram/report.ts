@@ -24,7 +24,7 @@ export function parseQuery(raw: string): Query | null {
   return { kind: "text", value: s }
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 export function usd(n: number | null) {
   if (n == null) return "?"

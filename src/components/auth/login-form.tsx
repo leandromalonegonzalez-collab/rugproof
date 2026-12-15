@@ -65,7 +65,7 @@ export function LoginForm() {
         <Button type="submit" className="w-full" disabled={busy}>{mode === "login" ? "Se connecter" : "Créer mon compte"}</Button>
       </form>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <button type="button" className="text-violet hover:underline" onClick={() => setMode(mode === "login" ? "signup" : "login")}>
+        <button type="button" className="text-violet-soft hover:underline" onClick={() => setMode(mode === "login" ? "signup" : "login")}>
           {mode === "login" ? "Pas de compte ? Inscris-toi" : "Déjà inscrit·e ? Connecte-toi"}
         </button>
         <button type="button" className="text-muted-foreground hover:underline" onClick={magicLink}>Recevoir un lien magique</button>

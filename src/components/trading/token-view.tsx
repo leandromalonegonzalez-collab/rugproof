@@ -98,7 +98,7 @@ export function TokenView({ chainId, pairAddress }: { chainId: ChainId; pairAddr
               <aside className="space-y-2 rounded-2xl border border-border bg-surface p-4 text-sm">
                 <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-gain" /> Avant d&apos;acheter en vrai</p>
                 <p className="text-muted-foreground">Les données ci-dessus ne disent rien sur la mint authority, la freeze authority, le verrouillage de la liquidité ou la répartition des holders. Vérifie-les avec la checklist.</p>
-                <Link href="/anti-arnaques" className="font-semibold text-violet hover:underline">Ouvrir la checklist anti-rug →</Link>
+                <Link href="/anti-arnaques" className="font-semibold text-violet-soft hover:underline">Ouvrir la checklist anti-rug →</Link>
                 <p className="break-all text-xs text-muted-foreground">Contrat : {pair.baseToken.address}</p>
                 {pair.url && <a href={pair.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Voir la paire sur DexScreener <ExternalLink className="size-3" /></a>}
               </aside>

@@ -21,7 +21,7 @@ const scams = [
 
 const levels = [
   { name: "Débutant", color: "text-gain", border: "border-gain/40", items: ["Crypto, blockchain, wallet", "Seed phrase : jamais la partager", "Market cap, liquidité, slippage", "Module anti-arnaques complet"] },
-  { name: "Intermédiaire", color: "text-violet", border: "border-violet/40", items: ["Lire une bougie, timeframes", "Supports, résistances, tendance", "Plan de trade & stop-loss", "Psychologie : FOMO, revenge trading"] },
+  { name: "Intermédiaire", color: "text-violet-soft", border: "border-violet/40", items: ["Lire une bougie, timeframes", "Supports, résistances, tendance", "Plan de trade & stop-loss", "Psychologie : FOMO, revenge trading"] },
   { name: "Expert", color: "text-warn", border: "border-warn/40", items: ["Analyse on-chain des holders", "Bonding curves & launchpads", "Cycles de narratifs", "Journal & statistiques de performance"] },
 ]
 
@@ -66,7 +66,7 @@ export default function LandingPage() {
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.18),transparent_60%)]" />
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-24">
             <div className="space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet/40 bg-violet/10 px-3 py-1 text-xs font-semibold text-violet">
+              <span className="inline-flex items-center gap-2 rounded-full border border-violet/40 bg-violet/10 px-3 py-1 text-xs font-semibold text-violet-soft">
                 100 % argent fictif · 100 % gratuit
               </span>
               <h1 className="text-4xl font-bold leading-tight md:text-6xl">
@@ -137,7 +137,7 @@ export default function LandingPage() {
             </div>
             <Reveal>
               <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5 text-sm">
-                <BookOpen className="size-5 text-violet" aria-hidden />
+                <BookOpen className="size-5 text-violet-soft" aria-hidden />
                 <span>+ un lexique de plus de 150 termes (ATH, FUD, slippage, jeet…) cliquables dans chaque leçon.</span>
               </div>
             </Reveal>
@@ -155,7 +155,7 @@ export default function LandingPage() {
               {games.map((g, i) => (
                 <Reveal key={g.title} delay={i * 0.05}>
                   <div className="flex h-full gap-4 rounded-xl border bg-card p-5">
-                    <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-violet/15"><g.icon className="size-5 text-violet" aria-hidden /></div>
+                    <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-violet/15"><g.icon className="size-5 text-violet-soft" aria-hidden /></div>
                     <div>
                       <h3 className="font-semibold">{g.title}</h3>
                       <p className="mt-1 text-sm text-muted-foreground">{g.text}</p>
@@ -184,7 +184,7 @@ export default function LandingPage() {
             </Reveal>
             <Reveal delay={0.1}>
               <div className="rounded-2xl border bg-card p-5 glow-violet">
-                <div className="mb-3 rounded bg-violet py-1 text-center text-[10px] font-bold tracking-[0.2em] text-white uppercase">Argent fictif</div>
+                <div className="mb-3 rounded bg-violet-strong py-1 text-center text-[10px] font-bold tracking-[0.2em] text-white uppercase">Argent fictif</div>
                 <div className="flex items-end justify-between">
                   <div><p className="text-xs text-muted-foreground">Solde démo</p><p className="font-display text-3xl font-bold">1 000,00 $</p></div>
                   <LineChart className="size-10 text-gain" aria-hidden />
@@ -207,7 +207,7 @@ export default function LandingPage() {
               {faqs.map((f) => (
                 <details key={f.q} className="group rounded-xl border bg-card p-5 open:border-violet/50">
                   <summary className="cursor-pointer list-none font-semibold marker:hidden">
-                    <span className="flex items-center justify-between gap-4">{f.q}<span className="text-violet transition group-open:rotate-45" aria-hidden>+</span></span>
+                    <span className="flex items-center justify-between gap-4">{f.q}<span className="text-violet-soft transition group-open:rotate-45" aria-hidden>+</span></span>
                   </summary>
                   <p className="mt-3 text-sm text-muted-foreground">{f.a}</p>
                 </details>

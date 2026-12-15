@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Questionnaire de départ" }
 export default function OnboardingPage() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
-      <Link href="/" aria-label="Accueil"><Logo /></Link>
+      <Link href="/" aria-label="Rugproof, accueil"><Logo /></Link>
       <RiskBanner compact />
       <OnboardingFlow />
     </div>

@@ -16,7 +16,7 @@ export function Dashboard() {
   const p = useProgress()
   const cash = usePortfolio((s) => s.cash)
   const positions = usePortfolio((s) => s.positions)
-  if (!hydrated) return <div className="h-96 animate-pulse rounded-2xl bg-surface" aria-busy="true" />
+  if (!hydrated) return <div className="min-h-[150vh] animate-pulse rounded-2xl bg-surface" aria-busy="true" />
 
   const start = p.onboarding?.level ?? "debutant"
   const rank = rankFor(p.xp)
@@ -39,7 +39,7 @@ export function Dashboard() {
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={<Sparkles className="size-4 text-violet" />} label="XP" value={String(p.xp)} sub={<Progress value={rank.progress * 100} className="mt-2 h-1.5" aria-label="Progression du rang" />} />
+        <Stat icon={<Sparkles className="size-4 text-violet-soft" />} label="XP" value={String(p.xp)} sub={<Progress value={rank.progress * 100} className="mt-2 h-1.5" aria-label="Progression du rang" />} />
         <Stat icon={<Flame className="size-4 text-warn" />} label="Série" value={`${p.streak.count} j`} sub={<span className="text-xs text-muted-foreground">Record : {p.streak.best} j</span>} />
         <Stat icon={<Wallet className="size-4 text-gain" />} label="Solde démo (fictif)" value={fmtUsd(cash)} sub={<span className="text-xs text-muted-foreground">{positions.length} position(s) · {fmtUsd(invested)} engagés</span>} />
         <Stat icon={<GraduationCap className="size-4 text-gain" />} label="Leçons" value={String(p.completedLessons.length)} sub={<span className="text-xs text-muted-foreground">Départ : {LEVEL_LABEL[start]}</span>} />
@@ -78,7 +78,7 @@ export function Dashboard() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Quick href="/anti-arnaques" icon={<ShieldCheck className="size-5 text-loss" />} title="Checklist anti-rug" />
-        <Quick href="/jeux" icon={<Gamepad2 className="size-5 text-violet" />} title="Mini-jeux" />
+        <Quick href="/jeux" icon={<Gamepad2 className="size-5 text-violet-soft" />} title="Mini-jeux" />
         <Quick href="/trading" icon={<Wallet className="size-5 text-gain" />} title="Compte démo" />
         <Quick href="/lexique" icon={<BookOpen className="size-5 text-warn" />} title="Lexique" />
       </div>
@@ -89,8 +89,8 @@ export function Dashboard() {
           {Object.entries(BADGES).map(([id, b]) => {
             const has = p.badges.includes(id)
             return (
-              <li key={id} title={`${b.label} — ${b.desc}`} className={`flex flex-col items-center gap-1 rounded-xl p-2 text-center ${has ? "bg-surface-2" : "opacity-30 grayscale"}`}>
-                <span className="text-2xl" aria-hidden>{b.emoji}</span>
+              <li key={id} title={`${b.label} — ${b.desc}`} className={`flex flex-col items-center gap-1 rounded-xl p-2 text-center ${has ? "bg-surface-2" : "text-muted-foreground"}`}>
+                <span className={`text-2xl ${has ? "" : "opacity-30 grayscale"}`} aria-hidden>{b.emoji}</span>
                 <span className="text-[11px] leading-tight">{b.label}</span>
                 <span className="sr-only">{has ? "obtenu" : "non obtenu"} : {b.desc}</span>
               </li>

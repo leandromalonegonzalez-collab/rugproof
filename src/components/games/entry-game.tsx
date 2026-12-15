@@ -145,7 +145,7 @@ export function EntryGame() {
                 <p className="font-semibold">2. Où placer le stop-loss et le take-profit</p>
                 <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
                   <li><span className="font-semibold text-[#F5A524]">Stop-loss à −{analysis.plan.slPct.toFixed(1).replace(".", ",")} %</span> ({fmtPrice(analysis.plan.slPrice)}) : {analysis.plan.slWhy}.</li>
-                  <li><span className="font-semibold text-violet">Take-profit à +{analysis.plan.tpPct.toFixed(1).replace(".", ",")} %</span> ({fmtPrice(analysis.plan.tpPrice)}) : {analysis.plan.tpWhy}.</li>
+                  <li><span className="font-semibold text-violet-soft">Take-profit à +{analysis.plan.tpPct.toFixed(1).replace(".", ",")} %</span> ({fmtPrice(analysis.plan.tpPrice)}) : {analysis.plan.tpWhy}.</li>
                   <li>Ratio risque/rendement : {analysis.plan.rr.toFixed(1).replace(".", ",")}. En dessous de 1,5, le trade ne vaut en général pas le risque.</li>
                   <li>Ton plan : {exposed ? <>stop {plan.slPct ? `−${String(plan.slPct).replace(".", ",")} %` : "aucun"}, objectif {plan.tpPct ? `+${String(plan.tpPct).replace(".", ",")} %` : "aucun"}.</> : "pas de position, donc pas de stop à poser."}</li>
                 </ul>

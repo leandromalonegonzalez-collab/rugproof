@@ -39,7 +39,7 @@ export function Leaderboard() {
   }, [sb, user, tick])
 
   const box = "space-y-3 rounded-2xl border border-border bg-surface p-5"
-  const title = <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Users className="size-5 text-violet" /> Classement de la semaine entre amis</h2>
+  const title = <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Users className="size-5 text-violet-soft" /> Classement de la semaine entre amis</h2>
 
   if (!sb) return <section className={box}>{title}<p className="text-sm text-muted-foreground">Le classement entre amis arrivera avec les comptes en ligne. Pour l&apos;instant, ta progression reste sur cet appareil.</p></section>
   if (!ready) return <section className={box}>{title}</section>

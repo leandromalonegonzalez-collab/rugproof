@@ -52,5 +52,5 @@ export function LevelBadge({ level }: { level: Level }) {
   if (!hydrated) return null
   if (exam?.passed) return <span className="rounded-full bg-gain/15 px-2 py-0.5 text-xs font-semibold text-gain">Examen réussi</span>
   if (!unlocked) return <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted-foreground"><Lock className="size-3" />Verrouillé</span>
-  return <span className="rounded-full bg-violet/15 px-2 py-0.5 text-xs font-semibold text-violet">Ouvert</span>
+  return <span className="rounded-full bg-violet/15 px-2 py-0.5 text-xs font-semibold text-violet-soft">Ouvert</span>
 }

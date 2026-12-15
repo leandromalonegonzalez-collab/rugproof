@@ -5,7 +5,7 @@ import { Diagram } from "./diagrams"
 import { RichText } from "./rich-text"
 
 const TONE = {
-  tip: { cls: "border-violet/40 bg-violet/10", icon: Lightbulb, color: "text-violet" },
+  tip: { cls: "border-violet/40 bg-violet/10", icon: Lightbulb, color: "text-violet-soft" },
   warn: { cls: "border-warn/40 bg-warn/10", icon: TriangleAlert, color: "text-warn" },
   danger: { cls: "border-loss/50 bg-loss/10", icon: OctagonAlert, color: "text-loss" },
 }

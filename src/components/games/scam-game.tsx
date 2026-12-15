@@ -59,7 +59,7 @@ export function ScamGame() {
         <div role="status" className={cn("space-y-2 rounded-xl p-4 text-sm", right ? "bg-gain/10" : "bg-loss/10")}>
           <p className={cn("font-semibold", right ? "text-gain" : "text-loss")}>{right ? "Bien vu." : "Raté."} {s.scam ? "C'est une arnaque (ou un piège très probable)." : "Pas d'arnaque ici."}</p>
           <p>{s.why}</p>
-          {term && <Link href={`/lexique#${term.slug}`} className="text-violet hover:underline">Lexique : {term.term} →</Link>}
+          {term && <Link href={`/lexique#${term.slug}`} className="text-violet-soft hover:underline">Lexique : {term.term} →</Link>}
           <div><Button onClick={next} data-testid="next-scenario">{i + 1 < N ? "Suivante" : "Voir le score"}</Button></div>
         </div>
       )}
