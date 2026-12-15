@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache"
 import type { Candle, ChainId, MarketDataProvider, MarketResult, Timeframe, TokenPair } from "./types"
-import { fromDexScreener, fromGeckoOhlcv, GECKO_NETWORK, geckoTimeframe } from "./normalize"
+import { byActivity, fromDexScreener, fromGeckoOhlcv, GECKO_NETWORK, geckoTimeframe } from "./normalize"
 
 /**
  * Live provider: DexScreener (prices, liquidity, search; 300 req/min) + GeckoTerminal (OHLCV; ~10 req/min keyless).
@@ -56,7 +56,8 @@ export const liveProvider: MarketDataProvider = {
       const cur = best.get(k)
       if (!cur || (p.liquidityUsd ?? 0) > (cur.liquidityUsd ?? 0)) best.set(k, p)
     }
-    const data = [...best.values()].sort((a, b) => (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0)).slice(0, 20)
+    // Rank by real trading activity: a copycat pool can show big "liquidity" with zero volume.
+    const data = [...best.values()].sort(byActivity).slice(0, 20)
     return { ok: true, data, source: "DexScreener" }
   },
 
@@ -76,3 +77,4 @@ export const liveProvider: MarketDataProvider = {
     return { ok: true, data: fromGeckoOhlcv(r.json), source: "GeckoTerminal" }
   },
 }
+

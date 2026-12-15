@@ -83,3 +83,8 @@ export function aggregate(c: Candle[], seconds: number): Candle[] {
   }
   return out
 }
+
+/** Most traded first; liquidity only breaks ties. Exported for tests. */
+export function byActivity(a: TokenPair, b: TokenPair) {
+  return (b.volume24h ?? 0) - (a.volume24h ?? 0) || (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0)
+}

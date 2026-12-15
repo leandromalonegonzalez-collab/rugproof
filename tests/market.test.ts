@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { fromDexScreener, fromGeckoOhlcv, aggregate, geckoTimeframe } from "@/lib/market/normalize"
+import { fromDexScreener, fromGeckoOhlcv, aggregate, geckoTimeframe, byActivity } from "@/lib/market/normalize"
 import { FIXTURES, fixtureFor } from "@/lib/market/fixtures"
 import { mockProvider, mockPrice } from "@/lib/market/mock"
 import { POPULAR } from "@/lib/market/popular"
-import { isAddress } from "@/lib/market/types"
+import { isAddress, type TokenPair } from "@/lib/market/types"
 import { pairFlags } from "@/components/trading/pair-badges"
 
 describe("normalisation", () => {
@@ -69,6 +69,11 @@ describe("fixtures & mock provider", () => {
   it("flags risky pools", () => {
     const base = { chainId: "solana" as const, dexId: "x", pairAddress: "p", url: null, baseToken: { address: "a", name: "n", symbol: "s" }, quoteSymbol: "SOL", priceUsd: 1, volume24h: 1, marketCap: 1, fdv: 1, priceChange: { m5: 0, h1: 0, h24: 0 }, imageUrl: null, websites: [], socials: [] }
     const flags = pairFlags({ ...base, liquidityUsd: 5000, pairCreatedAt: Date.now() - 3_600_000, txns24h: { buys: 100, sells: 2 } }).map((f) => f.text)
-    expect(flags).toEqual(expect.arrayContaining(["Liquidité < 20 k$", "Pool < 24 h", "Très peu de ventes (honeypot ?)"]))
+    expect(flags).toEqual(expect.arrayContaining(["Liquidité < 20 k$", "Pool < 24 h", "Très peu de ventes (honeypot ?)", "Presque aucun échange en 24 h"]))
+  })
+  it("search ranks real activity above a liquid but dead copycat pool", () => {
+    const mk = (id: string, liquidityUsd: number, volume24h: number) => ({ pairAddress: id, liquidityUsd, volume24h }) as TokenPair
+    const ranked = [mk("copycat", 1_700_000, 0.6), mk("real", 170_000, 82_000)].sort(byActivity)
+    expect(ranked[0].pairAddress).toBe("real")
   })
 })
