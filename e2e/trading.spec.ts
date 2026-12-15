@@ -37,3 +37,17 @@ test("compte démo : achat avec stop-loss, journal, vente", async ({ page }) => 
   await expect(page.getByTestId("stats").filter({ visible: true })).toContainText("100 %") // entries with stop
   await expect(page.getByTestId("cash")).not.toContainText("1 000,00")
 })
+
+test("onglet Graphique : graphique + ticket, changement de token, mémorise le dernier", async ({ page }) => {
+  await page.goto("/trading/graphique")
+  await expect(page.getByTestId("fictive-banner").filter({ visible: true })).toBeVisible()
+  await expect(page.getByTestId("price-chart").filter({ visible: true }).locator("canvas").first()).toBeVisible()
+  await expect(page.getByTestId("order-ticket").filter({ visible: true })).toBeVisible()
+  await expect(page.getByTestId("token-header")).toContainText("Bonk")
+
+  await page.getByRole("group", { name: "Choisir un token" }).getByRole("button", { name: "WIF" }).click()
+  await expect(page.getByTestId("token-header")).toContainText("WIF")
+
+  await page.reload()
+  await expect(page.getByTestId("token-header")).toContainText("WIF")
+})

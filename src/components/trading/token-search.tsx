@@ -55,7 +55,7 @@ export function TokenSearch() {
   const showResults = q.trim().length >= 2
 
   return (
-    <section className="space-y-3" aria-labelledby="search-title">
+    <section id="recherche" className="scroll-mt-24 space-y-3" aria-labelledby="search-title">
       <h2 id="search-title" className="font-display text-lg font-bold">Trouver un token</h2>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

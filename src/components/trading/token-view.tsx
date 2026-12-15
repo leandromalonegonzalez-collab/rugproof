@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react"
 import { useHydrated } from "@/hooks/use-hydrated"
@@ -13,6 +14,9 @@ import { OrderTicket } from "./order-ticket"
 import { PositionsPanel } from "./positions-panel"
 import { PairBadges } from "./pair-badges"
 import { FillNotices } from "./fill-notices"
+
+/** localStorage key of the last token viewed, reopened by the "Graphique" tab. */
+export const LAST_PAIR_KEY = "rugproof-last-pair"
 
 function age(ms: number | null) {
   if (!ms) return "—"
@@ -30,6 +34,11 @@ export function TokenView({ chainId, pairAddress }: { chainId: ChainId; pairAddr
   const error = useQuotes((s) => s.error)
   const positions = usePortfolio((s) => s.positions)
   const orders = usePortfolio((s) => s.orders)
+  const symbol = pair?.baseToken.symbol
+  useEffect(() => {
+    if (!symbol) return
+    try { localStorage.setItem(LAST_PAIR_KEY, JSON.stringify({ chainId, pairAddress, symbol })) } catch { /* storage unavailable */ }
+  }, [chainId, pairAddress, symbol])
 
   const lines: ChartLine[] = []
   for (const p of positions.filter((x) => x.pairAddress === pairAddress)) {
