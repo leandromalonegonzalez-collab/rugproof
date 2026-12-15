@@ -29,11 +29,21 @@ test("compte démo : achat avec stop-loss, journal, vente", async ({ page }) => 
   const position = page.getByTestId("position").filter({ visible: true })
   await expect(position).toHaveCount(1)
   await expect(position).toContainText("SL")
+
+  // Sell half from the order ticket's "Vendre" tab
+  await ticket.getByTestId("side-sell").click()
+  await expect(ticket.getByTestId("sell-preview")).toContainText("Tu récupères")
+  await ticket.getByRole("button", { name: "50 %" }).click()
+  await ticket.getByTestId("submit-sell").click()
+  await expect(ticket.getByRole("status")).toContainText("Vente fictive exécutée")
+  await expect(position).toHaveCount(1)
+
+  // Sell the rest from the positions panel
   await position.getByTestId("sell-all").click()
   await expect(page.getByTestId("position").filter({ visible: true })).toHaveCount(0)
 
   await page.goto("/trading")
-  await expect(page.getByTestId("journal-entry").filter({ visible: true })).toHaveCount(2)
+  await expect(page.getByTestId("journal-entry").filter({ visible: true })).toHaveCount(3)
   await expect(page.getByTestId("stats").filter({ visible: true })).toContainText("100 %") // entries with stop
   await expect(page.getByTestId("cash")).not.toContainText("1 000,00")
 })
