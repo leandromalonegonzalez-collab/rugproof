@@ -13,6 +13,7 @@ export type DiagramId =
   | "blockchain" | "wallet-keys" | "cex-dex" | "mcap" | "liquidity-pool" | "slippage" | "order-types"
   | "candle" | "support-resistance" | "trend" | "risk-reward" | "position-size" | "rug-pull" | "honeypot"
   | "pump-dump" | "bonding-curve" | "holders" | "drawdown" | "rsi-ma"
+  | "chart-types" | "heikin-renko" | "log-scale" | "candle-patterns" | "chart-patterns"
 
 export interface QuizQuestion {
   id: string
