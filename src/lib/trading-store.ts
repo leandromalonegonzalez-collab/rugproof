@@ -3,7 +3,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
-  executeBuy, executeSell, orderTriggered, triggeredExit, uid,
+  executeBuy, executeSell, feeFor, orderTriggered, triggeredExit, uid,
   type Fill, type MarketRef, type PendingOrder, type Position,
 } from "@/lib/logic/trading"
 
@@ -27,7 +27,7 @@ export interface Quote { price: number; liquidityUsd: number | null }
 interface Actions {
   buy: (a: { market: MarketRef; quote: Quote; usd: number; stopLoss: number | null; takeProfit: number | null; reason: string }) => { ok: boolean; error?: string; fill?: Fill }
   sell: (positionId: string, quote: Quote, qty?: number) => { ok: boolean; error?: string; fill?: Fill }
-  placeLimit: (o: Omit<PendingOrder, "id" | "createdAt">) => void
+  placeLimit: (o: Omit<PendingOrder, "id" | "createdAt" | "reservedUsd">) => { ok: boolean; error?: string }
   cancelOrder: (id: string) => void
   updateExits: (positionId: string, stopLoss: number | null, takeProfit: number | null) => void
   /** Apply live prices: run stop-loss / take-profit / limit orders, record equity. Returns fills that happened. */
@@ -44,8 +44,12 @@ const initial = (): PortfolioState => ({
 
 export const quoteKey = (chainId: string, pairAddress: string) => `${chainId}:${pairAddress}`
 
-export function equityOf(s: Pick<PortfolioState, "cash" | "positions">, quotes: Record<string, Quote>) {
-  return s.cash + s.positions.reduce((sum, p) => {
+/** Cash set aside for a pending limit buy (amount + fees), so the order can always fill. Legacy orders reserved nothing. */
+export const reservedFor = (o: PendingOrder) => (o.kind === "limit-buy" ? o.reservedUsd ?? 0 : 0)
+
+export function equityOf(s: Pick<PortfolioState, "cash" | "positions"> & { orders?: PendingOrder[] }, quotes: Record<string, Quote>) {
+  const reserved = (s.orders ?? []).reduce((sum, o) => sum + reservedFor(o), 0)
+  return s.cash + reserved + s.positions.reduce((sum, p) => {
     const q = quotes[quoteKey(p.chainId, p.pairAddress)]
     return sum + p.qty * (q?.price ?? p.entryPrice)
   }, 0)
@@ -76,8 +80,24 @@ export const usePortfolio = create<PortfolioState & Actions>()(
         })
         return { ok: true, fill: r.fill }
       },
-      placeLimit: (o) => set({ orders: [...get().orders, { ...o, id: uid("ord"), createdAt: Date.now() }], updatedAt: Date.now() }),
-      cancelOrder: (id) => set({ orders: get().orders.filter((o) => o.id !== id), updatedAt: Date.now() }),
+      placeLimit: (o) => {
+        const s = get()
+        // A limit buy locks its amount + fees, like a real broker: it can no longer vanish for lack of cash.
+        const reservedUsd = o.kind === "limit-buy" ? (o.usdAmount ?? 0) + feeFor(o.usdAmount ?? 0) : 0
+        if (reservedUsd > s.cash + 1e-9) return { ok: false, error: "Solde démo insuffisant (frais inclus)." }
+        set({
+          cash: s.cash - reservedUsd,
+          orders: [...s.orders, { ...o, ...(reservedUsd ? { reservedUsd } : {}), id: uid("ord"), createdAt: Date.now() }],
+          updatedAt: Date.now(),
+        })
+        return { ok: true }
+      },
+      cancelOrder: (id) => {
+        const s = get()
+        const o = s.orders.find((x) => x.id === id)
+        if (!o) return
+        set({ cash: s.cash + reservedFor(o), orders: s.orders.filter((x) => x.id !== id), updatedAt: Date.now() })
+      },
       updateExits: (positionId, stopLoss, takeProfit) =>
         set({ positions: get().positions.map((p) => (p.id === positionId ? { ...p, stopLoss, takeProfit } : p)), updatedAt: Date.now() }),
       tick: (quotes) => {
@@ -102,9 +122,10 @@ export const usePortfolio = create<PortfolioState & Actions>()(
           const q = quotes[quoteKey(o.chainId, o.pairAddress)]
           if (!q || !orderTriggered(o, q.price)) { remaining.push(o); continue }
           if (o.kind === "limit-buy") {
-            const r = executeBuy({ market: o, marketPrice: q.price, usd: o.usdAmount ?? 0, cash, liquidityUsd: q.liquidityUsd, stopLoss: o.stopLoss != null && o.stopLoss < q.price ? o.stopLoss : null, takeProfit: o.takeProfit != null && o.takeProfit > q.price ? o.takeProfit : null, reason: o.reason, trigger: "limit" })
-            if (!r.ok) continue // insufficient cash: order dropped
-            cash -= r.fill.usd
+            const available = cash + reservedFor(o)
+            const r = executeBuy({ market: o, marketPrice: q.price, usd: o.usdAmount ?? 0, cash: available, liquidityUsd: q.liquidityUsd, stopLoss: o.stopLoss != null && o.stopLoss < q.price ? o.stopLoss : null, takeProfit: o.takeProfit != null && o.takeProfit > q.price ? o.takeProfit : null, reason: o.reason, trigger: "limit" })
+            if (!r.ok) { remaining.push(o); continue } // not fillable now (e.g. legacy order without reserve): keep it, never drop silently
+            cash = available - r.fill.usd
             positions = [...positions, r.position]
             fills.push(r.fill)
           } else {
@@ -118,7 +139,7 @@ export const usePortfolio = create<PortfolioState & Actions>()(
           }
         }
         const s = get()
-        const equity = equityOf({ cash, positions }, quotes)
+        const equity = equityOf({ cash, positions, orders: remaining }, quotes)
         const last = s.equityCurve[s.equityCurve.length - 1]
         const now = Date.now()
         const curve = !last || now - last.t > 60_000 || fills.length ? [...s.equityCurve, { t: now, v: equity }].slice(-2000) : s.equityCurve

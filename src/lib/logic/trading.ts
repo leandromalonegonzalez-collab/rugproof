@@ -33,6 +33,7 @@ export interface PendingOrder extends MarketRef {
   kind: OrderKind
   triggerPrice: number
   usdAmount?: number // for buys
+  reservedUsd?: number // cash locked at placement for a limit buy (amount + fees)
   qty?: number // for sells
   positionId?: string
   stopLoss: number | null
